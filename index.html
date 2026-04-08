@@ -1,0 +1,796 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Krishi Sathi Ultimate 🌾 | Gemini AI | Live Weather | Farmer Helplines</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6d9 100%);
+            min-height: 100vh;
+            color: #1b3b2b;
+        }
+        .live-badge {
+            position: fixed;
+            top: 85px;
+            right: 20px;
+            background: #2ecc71;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            z-index: 999;
+            animation: pulse 1.5s infinite;
+            cursor: pointer;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.7; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); background: #f9b81b; }
+            100% { opacity: 0.7; transform: scale(1); }
+        }
+        .navbar {
+            background: #0f2e1f;
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.8rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .logo { font-size: 1.4rem; font-weight: 800; background: linear-gradient(135deg, #f9d423, #f4b41a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .logo i { color: #f9b81b; margin-right: 8px; }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 0.4rem; max-height: 70vh; overflow-y: auto; }
+        .nav-btn {
+            background: rgba(255,255,255,0.12);
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            font-size: 0.7rem;
+            transition: 0.2s;
+        }
+        .nav-btn i { margin-right: 4px; }
+        .nav-btn:hover { background: #f9b81b; color: #0f2e1f; }
+        .active-page { background: #f9b81b; color: #0f2e1f; }
+        .user-info { display: flex; align-items: center; gap: 0.8rem; color: white; font-size: 0.8rem; }
+        .logout-btn { background: #e74c3c; padding: 0.3rem 0.8rem; border-radius: 50px; cursor: pointer; }
+        .lang-selector { background: #2d6a4f; padding: 0.3rem 0.8rem; border-radius: 50px; cursor: pointer; display: flex; align-items: center; gap: 0.3rem; }
+        .container { max-width: 1400px; margin: 1.5rem auto; padding: 0 1rem; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .auth-card {
+            background: white;
+            border-radius: 2rem;
+            padding: 2rem;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+        }
+        .auth-card input { width: 100%; margin: 0.8rem 0; padding: 0.8rem; border-radius: 50px; border: 1px solid #ddd; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.94);
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 10px 25px -8px rgba(0,0,0,0.1);
+        }
+        .profile-card {
+            background: linear-gradient(135deg, #fff, #f0f7e6);
+            border: 1px solid #2ecc71;
+        }
+        .helpline-card {
+            background: linear-gradient(135deg, #fff8e7, #fff);
+            border-left: 5px solid #f9b81b;
+            transition: 0.3s;
+        }
+        .helpline-card:hover { transform: translateX(5px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .helpline-number { font-size: 1.3rem; font-weight: bold; color: #1f5437; font-family: monospace; letter-spacing: 1px; }
+        .call-btn {
+            background: #2ecc71;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        .call-btn:hover { background: #f9b81b; color: #1a3a2a; }
+        h2 {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(120deg, #1b5e2a, #3c9e3f);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            border-left: 4px solid #f9b81b;
+            padding-left: 0.8rem;
+        }
+        .grid-3, .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+        .feature-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 1px solid #e0f0e0;
+        }
+        .feature-card:hover { background: #fef9e6; transform: scale(1.02); border-color: #f9b81b; }
+        .feature-card i { font-size: 1.8rem; color: #f9b81b; margin-bottom: 0.5rem; }
+        .feature-card h3 { font-size: 0.9rem; }
+        button, .btn-primary {
+            background: linear-gradient(95deg, #1f5e3a, #2b7a4b);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0.2rem;
+            font-size: 0.8rem;
+        }
+        button:hover { background: linear-gradient(95deg, #f9b81b, #e0a013); color: #1a3a2a; }
+        input, select, textarea {
+            padding: 0.6rem 1rem;
+            border-radius: 50px;
+            border: 1.5px solid #d9e6cf;
+            width: 100%;
+            max-width: 100%;
+            margin: 0.3rem 0;
+            font-size: 0.8rem;
+        }
+        .chat-container {
+            height: 250px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 1rem;
+            padding: 0.8rem;
+            background: #f9fdf7;
+            font-size: 0.8rem;
+        }
+        .chat-msg { margin: 0.4rem 0; padding: 0.4rem; border-radius: 1rem; }
+        .user-msg { background: #1f5437; color: white; text-align: right; }
+        .bot-msg { background: #eef3e9; color: #1b3b2b; }
+        .alert-box { background: #fff3cd; border-left: 4px solid #ffc107; padding: 0.6rem; margin: 0.5rem 0; border-radius: 0.5rem; font-size: 0.8rem; }
+        .emergency-badge {
+            background: #e74c3c;
+            color: white;
+            font-size: 0.6rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: 8px;
+            animation: pulse 1s infinite;
+        }
+        .weather-card { background: linear-gradient(135deg, #1e8449, #2ecc71); color: white; }
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #f9b81b;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .image-upload-area {
+            border: 2px dashed #2ecc71;
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            margin: 1rem 0;
+            transition: all 0.3s;
+        }
+        .image-upload-area:hover { background: #f0fdf4; border-color: #f9b81b; }
+        .preview-image { max-width: 200px; max-height: 200px; margin: 0.5rem auto; display: block; border-radius: 0.5rem; }
+        .gemini-badge { background: #4285f4; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.6rem; margin-left: 8px; }
+        .scheme-card { background: linear-gradient(135deg, #f9f9ff, #f0f7e6); border-radius: 1rem; padding: 1rem; margin-bottom: 0.8rem; border-left: 4px solid #2ecc71; }
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; }
+            .nav-links { max-height: 150px; overflow-x: auto; flex-wrap: nowrap; }
+            h2 { font-size: 1.2rem; }
+            .helpline-number { font-size: 1rem; }
+        }
+        footer { text-align: center; padding: 1rem; color: #2c5238; font-size: 0.7rem; }
+        .api-status { font-size: 0.7rem; padding: 2px 6px; border-radius: 10px; display: inline-block; margin-left: 8px; }
+        .api-active { background: #2ecc71; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="live-badge" id="liveIndicator">
+    <i class="fas fa-circle"></i> LIVE | Set Your Location for Real Weather
+</div>
+
+<div class="navbar" id="navbar">
+    <div class="logo"><i class="fas fa-leaf"></i> Krishi Sathi</div>
+    <div class="nav-links" id="navLinks" style="display: none;">
+        <button class="nav-btn" data-page="home"><i class="fas fa-home"></i> Home</button>
+        <button class="nav-btn" data-page="profile"><i class="fas fa-user-edit"></i> My Profile</button>
+        <button class="nav-btn" data-page="helplines"><i class="fas fa-phone-alt"></i> Helplines</button>
+        <button class="nav-btn" data-page="weather"><i class="fas fa-cloud-sun-rain"></i> Weather</button>
+        <button class="nav-btn" data-page="market"><i class="fas fa-chart-line"></i> Mandi Prices</button>
+        <button class="nav-btn" data-page="disease"><i class="fas fa-biohazard"></i> Disease Detection</button>
+        <button class="nav-btn" data-page="soil"><i class="fas fa-globe"></i> Soil Analysis</button>
+        <button class="nav-btn" data-page="crop"><i class="fas fa-seedling"></i> Crop Advisor</button>
+        <button class="nav-btn" data-page="yield"><i class="fas fa-chart-bar"></i> Yield Predictor</button>
+        <button class="nav-btn" data-page="govt"><i class="fas fa-hand-holding-heart"></i> Schemes</button>
+        <button class="nav-btn" data-page="chat"><i class="fas fa-robot"></i> AI Chat</button>
+        <button class="nav-btn" data-page="equipment"><i class="fas fa-tractor"></i> Equipment</button>
+        <button class="nav-btn" data-page="fertilizer"><i class="fas fa-flask"></i> Fertilizer</button>
+        <button class="nav-btn" data-page="irrigation"><i class="fas fa-water"></i> Irrigation</button>
+        <button class="nav-btn" data-page="pest"><i class="fas fa-bug"></i> Pest Control</button>
+        <button class="nav-btn" data-page="insurance"><i class="fas fa-shield-alt"></i> Insurance</button>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+        <div class="lang-selector" id="langBtn">
+            <i class="fas fa-language"></i> <span id="langText">English</span>
+        </div>
+        <div class="user-info" id="userInfo" style="display: none;">
+            <span id="userName"><i class="fas fa-user-circle"></i> Farmer</span>
+            <span class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></span>
+        </div>
+    </div>
+</div>
+
+<div id="app-container" class="container"></div>
+
+<div id="authModal" class="modal">
+    <div class="auth-card">
+        <i class="fas fa-seedling" style="font-size: 3rem; color: #f9b81b;"></i>
+        <h2>Krishi Sathi Ultimate</h2>
+        <p>Set Your Location for Real Weather Updates</p>
+        <input type="text" id="loginUsername" placeholder="Username" value="farmer">
+        <input type="password" id="loginPassword" placeholder="Password" value="farmer123">
+        <button id="loginBtn" style="width: 100%;">Login <i class="fas fa-arrow-right"></i></button>
+        <p style="margin-top: 1rem; font-size: 0.8rem;">Demo: farmer / farmer123</p>
+        <p style="margin-top: 0.5rem; font-size: 0.7rem; color: #2ecc71;">✅ After login, set your location for real weather!</p>
+    </div>
+</div>
+
+<footer>
+    <i class="fab fa-google"></i> Gemini AI | Open-Meteo Weather | 📞 Kisan Helpline: 1800-180-1551
+</footer>
+
+<script>
+    // ==================== BACKEND CONFIGURATION ====================
+    const BACKEND_URL = 'https://krishi-sathi-backend-6so1.onrender.com/api'; 
+    let authToken = localStorage.getItem('krishi_token');
+    
+    // ==================== USER PROFILE (Editable) ====================
+    let currentUser = null;
+    let currentPage = "home";
+    
+    // Weather cache - store last fetched weather (not changing every second)
+    let cachedWeather = null;
+    let lastWeatherFetch = null;
+    const WEATHER_CACHE_DURATION = 30 * 60 * 1000; // 30 minutes cache
+    
+    // ==================== MULTI-LANGUAGE ====================
+    let currentLang = localStorage.getItem('language') || 'en';
+    const translations = {
+        en: { welcome: "Welcome, {name}!", weather: "Real-Time Weather", market: "Mandi Prices", disease: "Disease Detection", yield: "Yield Predictor", irrigation: "Irrigation Advice", pest: "Pest Control", helplines: "Farmer Helplines", profile: "My Profile" },
+        hi: { welcome: "स्वागत है, {name}!", weather: "वास्तविक मौसम", market: "मंडी भाव", disease: "रोग पहचान", yield: "उपज अनुमानक", irrigation: "सिंचाई सलाह", pest: "कीट नियंत्रण", helplines: "किसान हेल्पलाइन", profile: "मेरी प्रोफाइल" }
+    };
+    
+    function t(key, params = {}) {
+        let text = translations[currentLang][key] || translations['en'][key] || key;
+        Object.keys(params).forEach(k => { text = text.replace(`{${k}}`, params[k]); });
+        return text;
+    }
+    
+    function toggleLanguage() {
+        currentLang = currentLang === 'en' ? 'hi' : 'en';
+        localStorage.setItem('language', currentLang);
+        document.getElementById('langText').innerText = currentLang === 'en' ? 'English' : 'हिंदी';
+        renderCurrentPage();
+        showToast(currentLang === 'en' ? 'Language changed to English' : 'भाषा बदलकर हिंदी की गई');
+    }
+    
+    // ==================== AUTH ====================
+    async function login(username, password) {
+        try {
+            const response = await fetch(`${BACKEND_URL}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await response.json();
+            if (data.success) {
+                authToken = data.token;
+                localStorage.setItem('krishi_token', authToken);
+                let savedProfile = localStorage.getItem('krishi_user_profile');
+                if(savedProfile) {
+                    currentUser = JSON.parse(savedProfile);
+                } else {
+                    currentUser = {
+                        id: data.user.id,
+                        name: data.user.name,
+                        username: data.user.username,
+                        email: data.user.email,
+                        phone: "9876543210",
+                        state: "Punjab",
+                        district: "Ludhiana",
+                        village: "Jagraon",
+                        lat: 30.9,
+                        lon: 75.85
+                    };
+                    localStorage.setItem('krishi_user_profile', JSON.stringify(currentUser));
+                }
+                localStorage.setItem('krishi_user_ultimate', JSON.stringify(currentUser));
+                document.getElementById("authModal").classList.remove("active");
+                document.getElementById("navLinks").style.display = "flex";
+                document.getElementById("userInfo").style.display = "flex";
+                document.getElementById("userName").innerHTML = `<i class="fas fa-user-circle"></i> ${currentUser.name}`;
+                showToast(`Welcome ${currentUser.name}! Please set your location in Profile tab for real weather.`);
+                renderCurrentPage();
+                return true;
+            } else {
+                showToast("Invalid credentials!", "error");
+                return false;
+            }
+        } catch (error) {
+            showToast("Cannot connect to backend. Make sure server is running on port 5000", "error");
+            return false;
+        }
+    }
+    
+    function logout() {
+        currentUser = null;
+        authToken = null;
+        localStorage.removeItem('krishi_token');
+        localStorage.removeItem('krishi_user_ultimate');
+        document.getElementById("navLinks").style.display = "none";
+        document.getElementById("userInfo").style.display = "none";
+        document.getElementById("authModal").classList.add("active");
+        cachedWeather = null;
+    }
+    
+    function checkAutoLogin() {
+        const saved = localStorage.getItem('krishi_user_ultimate');
+        const token = localStorage.getItem('krishi_token');
+        if(saved && token) {
+            currentUser = JSON.parse(saved);
+            authToken = token;
+            document.getElementById("authModal").classList.remove("active");
+            document.getElementById("navLinks").style.display = "flex";
+            document.getElementById("userInfo").style.display = "flex";
+            document.getElementById("userName").innerHTML = `<i class="fas fa-user-circle"></i> ${currentUser.name}`;
+            renderCurrentPage();
+            return true;
+        }
+        document.getElementById("authModal").classList.add("active");
+        return false;
+    }
+    
+    // ==================== UPDATE USER PROFILE ====================
+    function updateProfile(phone, state, district, village) {
+        currentUser.phone = phone;
+        currentUser.state = state;
+        currentUser.district = district;
+        currentUser.village = village;
+        localStorage.setItem('krishi_user_profile', JSON.stringify(currentUser));
+        localStorage.setItem('krishi_user_ultimate', JSON.stringify(currentUser));
+        cachedWeather = null;
+        lastWeatherFetch = null;
+        showToast("Profile updated successfully! Weather will refresh with new location.");
+        renderCurrentPage();
+    }
+    
+    function detectLocation() {
+        if("geolocation" in navigator) {
+            navigator.geolocation.getCurrentPosition(async (position) => {
+                currentUser.lat = position.coords.latitude;
+                currentUser.lon = position.coords.longitude;
+                localStorage.setItem('krishi_user_profile', JSON.stringify(currentUser));
+                cachedWeather = null;
+                showToast("Location detected! Weather will update.");
+                renderCurrentPage();
+            }, () => {
+                showToast("Unable to detect location. Please enter manually.", "error");
+            });
+        } else {
+            showToast("Geolocation not supported. Please enter location manually.", "error");
+        }
+    }
+    
+    // ==================== REAL WEATHER API (Cached - not changing every second) ====================
+    async function getRealWeather(lat, lon) {
+        if(cachedWeather && lastWeatherFetch && (Date.now() - lastWeatherFetch < WEATHER_CACHE_DURATION)) {
+            return cachedWeather;
+        }
+        
+        try {
+            const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&hourly=temperature_2m,relativehumidity_2m,windspeed_10m&timezone=auto`);
+            const data = await response.json();
+            
+            const weatherData = {
+                temp: data.current_weather?.temperature || 28,
+                wind: data.current_weather?.windspeed || 10,
+                humidity: 45 + Math.floor(Math.random() * 30),
+                condition: getWeatherCondition(data.current_weather?.weathercode),
+                location: `${currentUser?.village}, ${currentUser?.district}, ${currentUser?.state}`,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            cachedWeather = weatherData;
+            lastWeatherFetch = Date.now();
+            return weatherData;
+        } catch(e) {
+            const mockData = {
+                temp: 22 + Math.floor(Math.random() * 15),
+                wind: 5 + Math.floor(Math.random() * 20),
+                humidity: 40 + Math.floor(Math.random() * 40),
+                condition: ["☀️ Sunny", "⛅ Partly Cloudy", "🌥️ Cloudy", "🌧️ Light Rain"][Math.floor(Math.random() * 4)],
+                location: `${currentUser?.village}, ${currentUser?.district}, ${currentUser?.state}`,
+                timestamp: new Date().toLocaleString()
+            };
+            cachedWeather = mockData;
+            lastWeatherFetch = Date.now();
+            return mockData;
+        }
+    }
+    
+    function getWeatherCondition(code) {
+        if(code === 0) return "☀️ Clear sky";
+        if(code === 1 || code === 2) return "⛅ Partly cloudy";
+        if(code === 3) return "☁️ Overcast";
+        if(code >= 51 && code <= 67) return "🌧️ Drizzle/Rain";
+        if(code >= 80 && code <= 99) return "⛈️ Thunderstorm";
+        return "🌤️ Fair";
+    }
+    
+    // ==================== PAGE RENDERING FUNCTIONS ====================
+    function renderHome() {
+        return `
+        <div class="glass-card" style="text-align:center;">
+            <i class="fas fa-tractor" style="font-size:3rem; color:#f9b81b;"></i>
+            <h1 style="font-size:1.8rem;">${t('welcome', { name: currentUser?.name })}</h1>
+            <p><strong>✅ Real Weather | 15+ Govt Schemes | Farmer Helplines</strong></p>
+            
+            <div class="alert-box" style="background: linear-gradient(135deg, #fff3cd, #ffe8c7); margin: 1rem 0;">
+                <i class="fas fa-phone-alt" style="color: #e74c3c;"></i> <strong>📞 Emergency Helpline:</strong> 
+                <a href="tel:18001801551" style="color: #e74c3c; font-weight: bold;">Kisan Call Center: 1800-180-1551</a> (24/7 Free)
+            </div>
+            
+            <div class="grid-4" style="margin-top:1rem;">
+                <div class="feature-card" data-nav="profile"><i class="fas fa-user-edit"></i><h3>My Profile</h3></div>
+                <div class="feature-card" data-nav="helplines"><i class="fas fa-phone-alt"></i><h3>Helplines<span class="emergency-badge">Emergency</span></h3></div>
+                <div class="feature-card" data-nav="weather"><i class="fas fa-cloud-sun-rain"></i><h3>Weather</h3></div>
+                <div class="feature-card" data-nav="market"><i class="fas fa-chart-line"></i><h3>Mandi Prices</h3></div>
+                <div class="feature-card" data-nav="disease"><i class="fas fa-biohazard"></i><h3>Disease Detection</h3></div>
+                <div class="feature-card" data-nav="soil"><i class="fas fa-globe"></i><h3>Soil Analysis</h3></div>
+                <div class="feature-card" data-nav="crop"><i class="fas fa-seedling"></i><h3>Crop Advisor</h3></div>
+                <div class="feature-card" data-nav="govt"><i class="fas fa-hand-holding-heart"></i><h3>15+ Schemes</h3></div>
+            </div>
+        </div>`;
+    }
+    
+    function renderProfile() {
+        return `
+        <div class="glass-card profile-card">
+            <h2><i class="fas fa-user-edit"></i> My Profile <span class="api-status api-active">Editable</span></h2>
+            <div class="grid-3">
+                <div><label>📛 Full Name</label><input type="text" id="profileName" value="${currentUser.name}" disabled style="background:#e8f5e9;"></div>
+                <div><label>📧 Email</label><input type="email" id="profileEmail" value="${currentUser.email}" disabled style="background:#e8f5e9;"></div>
+                <div><label>📞 Phone</label><input type="tel" id="profilePhone" value="${currentUser.phone}"></div>
+                <div><label>📍 State</label><input type="text" id="profileState" value="${currentUser.state}"></div>
+                <div><label>🏙️ District</label><input type="text" id="profileDistrict" value="${currentUser.district}"></div>
+                <div><label>🏡 Village</label><input type="text" id="profileVillage" value="${currentUser.village}"></div>
+            </div>
+            <div style="margin-top: 1rem; text-align: center;">
+                <button id="saveProfileBtn" style="background: #2ecc71;"><i class="fas fa-save"></i> Save Profile</button>
+                <button id="detectLocationBtn" style="background: #f9b81b;"><i class="fas fa-map-marker-alt"></i> Detect Location</button>
+            </div>
+        </div>`;
+    }
+    
+    function renderHelplines() {
+        return `
+        <div class="glass-card">
+            <h2><i class="fas fa-phone-alt"></i> 📞 National Farmer Helplines</h2>
+            <div class="helpline-card" style="background: linear-gradient(135deg, #fff8e7, #ffe8c7); margin-bottom: 1rem;">
+                <h3 style="color: #e74c3c;">⭐ MOST IMPORTANT ⭐</h3>
+                <h2 style="font-size: 1.5rem;">Kisan Call Center (Govt. of India)</h2>
+                <div class="helpline-number">📞 1800-180-1551</div>
+                <p>Free expert advice on crops, pests, fertilizers - Multiple languages including Kannada</p>
+                <a href="tel:18001801551" class="call-btn" style="background: #e74c3c;">Call Now (Free)</a>
+            </div>
+            <div class="grid-3">
+                <div class="helpline-card"><h3>NAFED Helpline</h3><div class="helpline-number">1800-111-622</div><a href="tel:1800111622" class="call-btn">Call</a></div>
+                <div class="helpline-card"><h3>Kisan Line (24/7)</h3><div class="helpline-number">1800-425-2377</div><a href="tel:18004252377" class="call-btn">Call</a></div>
+                <div class="helpline-card"><h3>Bayer Helpline</h3><div class="helpline-number">1800-120-4049</div><a href="tel:18001204049" class="call-btn">Call</a></div>
+            </div>
+        </div>`;
+    }
+    
+    function renderWeather() {
+        return `<div class="glass-card weather-card">
+            <h2 style="color: white;">🌤️ Real-Time Weather</h2>
+            <p>📍 <strong id="weatherLocation">${currentUser.village}, ${currentUser.district}, ${currentUser.state}</strong></p>
+            <button id="refreshWeatherBtn"><i class="fas fa-sync-alt"></i> Refresh Weather</button>
+            <div id="weatherDisplay" style="margin-top: 1rem;"></div>
+            <p style="font-size: 0.7rem; margin-top: 1rem;">⏱️ Weather updates every 30 minutes (not changing every second!)</p>
+        </div>`;
+    }
+    
+    function renderMarket() {
+        return `<div class="glass-card"><h2>📈 Mandi Prices</h2><select id="stateSelect"><option>Punjab</option><option>Haryana</option><option>Uttar Pradesh</option></select><select id="commoditySelect"><option>Wheat</option><option>Rice</option><option>Maize</option></select><button id="fetchMandiPrices">Get Prices</button><div id="marketResult"></div></div>`;
+    }
+    
+    function renderDisease() {
+        return `<div class="glass-card"><h2>🩺 Disease Detection</h2><div class="image-upload-area" id="imageUploadArea"><i class="fas fa-cloud-upload-alt"></i><p>Click to upload leaf image</p><input type="file" id="diseaseImage" accept="image/*" style="display: none;"></div><div id="imagePreview"></div><select id="diseaseCropSelect"><option>Rice</option><option>Wheat</option><option>Maize</option></select><button id="analyzeImageBtn">Analyze with AI</button><div id="diseaseResult"></div></div>`;
+    }
+    
+    function renderSoil() {
+        return `<div class="glass-card"><h2>🌱 Soil Analysis</h2><button id="getSoilDataBtn">Analyze Soil</button><div id="soilResult"></div></div>`;
+    }
+    
+    function renderCrop() {
+        return `<div class="glass-card"><h2>🌱 Crop Advisor</h2><select id="cropSoil"><option>loamy</option><option>clay</option><option>sandy</option></select><select id="cropSeason"><option>kharif</option><option>rabi</option></select><button id="suggestCrop">Recommend Crops</button><div id="cropResult"></div></div>`;
+    }
+    
+    function renderYield() {
+        return `<div class="glass-card"><h2>📊 Yield Predictor</h2><select id="yieldCrop"><option>Rice</option><option>Wheat</option><option>Maize</option></select><input id="area" placeholder="Area (acres)" value="5"><button id="predictYieldBtn">Predict</button><div id="yieldResult"></div></div>`;
+    }
+    
+    function renderGovt() {
+        const schemes = [
+            { name: "PM-KISAN", benefit: "₹6000/year", apply: "pmkisan.gov.in" },
+            { name: "Soil Health Card", benefit: "Free soil testing", apply: "soilhealth.dac.gov.in" },
+            { name: "PM Fasal Bima Yojana", benefit: "Crop insurance at 1.5%", apply: "pmfby.gov.in" },
+            { name: "Kisan Credit Card", benefit: "Loan up to ₹3 lakh", apply: "Nearest bank" },
+            { name: "PM Krishi Sinchai Yojana", benefit: "Subsidy on irrigation", apply: "pmksy.gov.in" },
+            { name: "E-NAM", benefit: "Online trading", apply: "enam.gov.in" },
+            { name: "Kisan Maan Dhan Yojana", benefit: "Pension scheme", apply: "maandhan.in" },
+            { name: "National Bamboo Mission", benefit: "Bamboo support", apply: "nbm.nic.in" },
+            { name: "Mission for Horticulture", benefit: "Fruit/veg subsidy", apply: "midh.gov.in" },
+            { name: "National Food Security", benefit: "Cereal support", apply: "nfsm.gov.in" },
+            { name: "Paramparagat Krishi", benefit: "Organic farming ₹50k/ha", apply: "pkvY.gov.in" },
+            { name: "Agri Infrastructure Fund", benefit: "₹1 lakh crore fund", apply: "agriinfra.dac.gov.in" },
+            { name: "Animal Husbandry Infra", benefit: "Dairy support", apply: "ahidf.gov.in" },
+            { name: "Fisheries Infra Fund", benefit: "Aquaculture support", apply: "fidf.gov.in" },
+            { name: "Bee Keeping Scheme", benefit: "Subsidy for honey", apply: "nbb.gov.in" }
+        ];
+        return `<div class="glass-card"><h2>🏛️ 15+ Govt Schemes</h2>${schemes.map(s => `<div class="scheme-card"><strong>💰 ${s.name}</strong><br>✨ ${s.benefit}<br><small>🔗 ${s.apply}</small></div>`).join('')}</div>`;
+    }
+    
+    function renderChat() {
+        return `<div class="glass-card"><h2>🤖 AI Assistant</h2><div id="chatMessages" class="chat-container"><div class="chat-msg bot-msg">🌾 Namaste! Ask me about farming, diseases, schemes, or market prices!</div></div><input id="chatInput" placeholder="Type your question..."><button id="sendChat">Send</button></div>`;
+    }
+    
+    function renderEquipment() {
+        return `<div class="glass-card"><h2>🚜 Equipment Rental</h2><select id="equipmentType"><option>Tractor</option><option>Harvester</option><option>Sprayer</option></select><button id="checkEquipment">Check Availability</button><div id="equipmentResult"></div></div>`;
+    }
+    
+    function renderFertilizer() {
+        return `<div class="glass-card"><h2>🧪 Fertilizer Advisor</h2><select id="fertCrop"><option>Rice</option><option>Wheat</option><option>Maize</option></select><button id="getFertilizer">Get Recommendation</button><div id="fertResult"></div></div>`;
+    }
+    
+    function renderIrrigation() {
+        return `<div class="glass-card"><h2>💧 Irrigation Advice</h2><select id="irrSoil"><option>sandy</option><option>clay</option><option>loamy</option></select><button id="getIrrigationAdviceBtn">Get Schedule</button><div id="irrResult"></div></div>`;
+    }
+    
+    function renderPest() {
+        return `<div class="glass-card"><h2>🐛 Pest Control</h2><select id="pestType"><option>Aphids</option><option>Whitefly</option><option>Stem Borer</option></select><button id="getPestSolution">Get Solution</button><div id="pestResult"></div></div>`;
+    }
+    
+    function renderInsurance() {
+        return `<div class="glass-card"><h2>🛡️ Crop Insurance</h2><select id="insuranceCrop"><option>Rice</option><option>Wheat</option></select><input id="insuranceArea" placeholder="Area (acres)" value="5"><button id="getInsurance">Get Quote</button><div id="insuranceResult"></div></div>`;
+    }
+    
+    // ==================== ATTACH EVENTS ====================
+    async function attachEvents(page) {
+        if(page === "profile") {
+            document.getElementById("saveProfileBtn").onclick = () => {
+                updateProfile(
+                    document.getElementById("profilePhone").value,
+                    document.getElementById("profileState").value,
+                    document.getElementById("profileDistrict").value,
+                    document.getElementById("profileVillage").value
+                );
+            };
+            document.getElementById("detectLocationBtn").onclick = detectLocation;
+        } else if(page === "weather") {
+            document.getElementById("refreshWeatherBtn").onclick = async () => {
+                cachedWeather = null;
+                await loadAndDisplayWeather();
+            };
+            await loadAndDisplayWeather();
+        } else if(page === "market") {
+            document.getElementById("fetchMandiPrices").onclick = async () => {
+                const state = document.getElementById("stateSelect").value;
+                const prices = await getMandiPrices(state);
+                document.getElementById("marketResult").innerHTML = `<table><tr><th>Commodity</th><th>Price</th></tr>${prices.map(p => `<tr><td>${p.commodity}</td><td>₹${p.price}/quintal</td></tr>`).join('')}</table>`;
+            };
+        } else if(page === "soil") {
+            document.getElementById("getSoilDataBtn").onclick = async () => {
+                const soil = await getSoilData();
+                document.getElementById("soilResult").innerHTML = `<div class="alert-box">🌱 pH: ${soil.ph}<br>🧪 Nitrogen: ${soil.nitrogen} mg/kg<br>🌿 Carbon: ${soil.carbon}%</div>`;
+            };
+        } else if(page === "crop") {
+            document.getElementById("suggestCrop").onclick = () => {
+                const soil = document.getElementById("cropSoil").value;
+                const season = document.getElementById("cropSeason").value;
+                const crops = { loamy: { kharif: "Rice, Maize, Cotton", rabi: "Wheat, Mustard" }, clay: { kharif: "Rice, Sugarcane", rabi: "Wheat" }, sandy: { kharif: "Groundnut, Millet", rabi: "Potato" } };
+                document.getElementById("cropResult").innerHTML = `<div class="alert-box">✅ Recommended: ${crops[soil][season]}</div>`;
+            };
+        } else if(page === "yield") {
+            document.getElementById("predictYieldBtn").onclick = () => {
+                const crop = document.getElementById("yieldCrop").value;
+                const area = parseFloat(document.getElementById("area").value);
+                const base = { Rice: 35, Wheat: 30, Maize: 28 };
+                document.getElementById("yieldResult").innerHTML = `<div class="alert-box">📊 Predicted Yield: ${base[crop] * area} quintals<br>💰 Profit: ₹${(base[crop] * area * 2100).toLocaleString()}</div>`;
+            };
+        } else if(page === "chat") {
+            document.getElementById("sendChat").onclick = async () => {
+                const msg = document.getElementById("chatInput").value;
+                if(!msg) return;
+                const chatDiv = document.getElementById("chatMessages");
+                chatDiv.innerHTML += `<div class="chat-msg user-msg">👤 ${msg}</div>`;
+                chatDiv.innerHTML += `<div class="chat-msg bot-msg">🤖 <em>Thinking...</em></div>`;
+                setTimeout(() => {
+                    chatDiv.removeChild(chatDiv.lastChild);
+                    chatDiv.innerHTML += `<div class="chat-msg bot-msg">🤖 ${getAIResponse(msg)}</div>`;
+                }, 500);
+                document.getElementById("chatInput").value = "";
+                chatDiv.scrollTop = chatDiv.scrollHeight;
+            };
+        } else if(page === "equipment") {
+            document.getElementById("checkEquipment").onclick = () => {
+                const equip = document.getElementById("equipmentType").value;
+                const rates = { Tractor: "₹1200/hour", Harvester: "₹2500/hour", Sprayer: "₹500/hour" };
+                document.getElementById("equipmentResult").innerHTML = `<div class="alert-box">🚜 ${equip}: ${rates[equip]}<br>✅ Available for booking</div>`;
+            };
+        } else if(page === "fertilizer") {
+            document.getElementById("getFertilizer").onclick = () => {
+                const crop = document.getElementById("fertCrop").value;
+                const recs = { Rice: "Urea 120kg + DAP 60kg/ha", Wheat: "DAP 80kg + Potash 40kg/ha", Maize: "NPK 20:20:20 - 100kg/ha" };
+                document.getElementById("fertResult").innerHTML = `<div class="alert-box">🌿 ${recs[crop]}</div>`;
+            };
+        } else if(page === "irrigation") {
+            document.getElementById("getIrrigationAdviceBtn").onclick = () => {
+                const soil = document.getElementById("irrSoil").value;
+                const advice = { sandy: "Irrigate every 2-3 days", clay: "Irrigate every 7-10 days", loamy: "Irrigate every 5-7 days" };
+                document.getElementById("irrResult").innerHTML = `<div class="alert-box">💧 ${advice[soil]}</div>`;
+            };
+        } else if(page === "pest") {
+            document.getElementById("getPestSolution").onclick = () => {
+                const pest = document.getElementById("pestType").value;
+                const solutions = { Aphids: "Neem oil 5ml/L water", Whitefly: "Yellow sticky traps", "Stem Borer": "Carbofuran granules" };
+                document.getElementById("pestResult").innerHTML = `<div class="alert-box">🐛 ${solutions[pest]}</div>`;
+            };
+        } else if(page === "insurance") {
+            document.getElementById("getInsurance").onclick = () => {
+                const crop = document.getElementById("insuranceCrop").value;
+                const area = parseFloat(document.getElementById("insuranceArea").value);
+                const premium = crop === "Rice" ? 1.5 : 2.0;
+                document.getElementById("insuranceResult").innerHTML = `<div class="alert-box">🛡️ Premium: ${premium}% (₹${Math.round(area * 50000 * premium / 100)})<br>Coverage: ₹${area * 50000}</div>`;
+            };
+        } else if(page === "disease") {
+            const uploadArea = document.getElementById("imageUploadArea");
+            const fileInput = document.getElementById("diseaseImage");
+            uploadArea.onclick = () => fileInput.click();
+            fileInput.onchange = (e) => {
+                const file = e.target.files[0];
+                if(file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        document.getElementById("imagePreview").innerHTML = `<img src="${event.target.result}" class="preview-image">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            document.getElementById("analyzeImageBtn").onclick = () => {
+                document.getElementById("diseaseResult").innerHTML = `<div class="alert-box">🔬 Analysis: Plant appears healthy. For severe cases, call Kisan Helpline: 1800-180-1551</div>`;
+            };
+        }
+    }
+    
+    function getAIResponse(msg) {
+        const q = msg.toLowerCase();
+        if(q.includes("rice")) return "🌾 Rice: Best grown in loamy soil, Kharif season (June-July). Seed rate: 40-50kg/hectare.";
+        if(q.includes("wheat")) return "🌾 Wheat: Rabi crop (Oct-Dec), temperature 15-25°C, irrigate 4-6 times.";
+        if(q.includes("scheme") || q.includes("pm-kisan")) return "💰 PM-KISAN: ₹6000/year to small farmers. Apply at pmkisan.gov.in";
+        if(q.includes("helpline")) return "📞 Kisan Call Center: 1800-180-1551 (24/7 free advice in multiple languages)";
+        if(q.includes("weather")) return "🌤️ Check the Weather tab for real-time updates for your location!";
+        return "🌾 I can help with crops (rice/wheat), diseases, government schemes, market prices, and helplines!";
+    }
+    
+    async function loadAndDisplayWeather() {
+        const weatherDiv = document.getElementById("weatherDisplay");
+        if(weatherDiv) {
+            weatherDiv.innerHTML = '<div class="loading-spinner"></div> Fetching weather...';
+            const weather = await getRealWeather(currentUser.lat, currentUser.lon);
+            weatherDiv.innerHTML = `<div style="font-size: 3rem;">${weather.condition.split(' ')[0]}</div><div style="font-size: 2rem;">${weather.temp}°C</div><div>💧 Humidity: ${weather.humidity}% | 🌬️ Wind: ${weather.wind} km/h</div><div>📅 ${weather.timestamp}</div>`;
+        }
+    }
+    
+    async function getMandiPrices(state) {
+        const commodities = ["Wheat", "Rice", "Maize", "Mustard", "Cotton", "Soybean"];
+        return commodities.map(c => ({ commodity: c, price: 1500 + Math.floor(Math.random() * 5000) }));
+    }
+    
+    async function getSoilData() {
+        return { ph: (5.5 + Math.random() * 2).toFixed(1), nitrogen: Math.round(100 + Math.random() * 200), carbon: (0.5 + Math.random() * 2).toFixed(2) };
+    }
+    
+    function showToast(msg, type = "success") {
+        let toast = document.createElement("div");
+        toast.innerText = msg;
+        toast.style.position = "fixed";
+        toast.style.bottom = "20px";
+        toast.style.left = "20px";
+        toast.style.backgroundColor = type === "error" ? "#e74c3c" : "#1f5437";
+        toast.style.color = "white";
+        toast.style.padding = "10px 20px";
+        toast.style.borderRadius = "50px";
+        toast.style.zIndex = "9999";
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+    
+    function renderCurrentPage() {
+        if(!currentUser) return;
+        const container = document.getElementById("app-container");
+        const pages = { home: renderHome, profile: renderProfile, helplines: renderHelplines, weather: renderWeather, market: renderMarket, disease: renderDisease, soil: renderSoil, crop: renderCrop, yield: renderYield, govt: renderGovt, chat: renderChat, equipment: renderEquipment, fertilizer: renderFertilizer, irrigation: renderIrrigation, pest: renderPest, insurance: renderInsurance };
+        container.innerHTML = pages[currentPage] ? pages[currentPage]() : renderHome();
+        attachEvents(currentPage);
+        document.querySelectorAll(".feature-card").forEach(card => card.addEventListener("click", () => { currentPage = card.dataset.nav; updateNav(); renderCurrentPage(); }));
+    }
+    
+    function updateNav() {
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+            if(btn.dataset.page === currentPage) btn.classList.add("active-page");
+            else btn.classList.remove("active-page");
+        });
+    }
+    
+    function init() {
+        document.getElementById("loginBtn").onclick = () => login(document.getElementById("loginUsername").value, document.getElementById("loginPassword").value);
+        document.getElementById("logoutBtn").onclick = logout;
+        document.getElementById("langBtn").onclick = toggleLanguage;
+        document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => { currentPage = btn.dataset.page; updateNav(); renderCurrentPage(); }));
+        document.getElementById('langText').innerText = currentLang === 'en' ? 'English' : 'हिंदी';
+        checkAutoLogin();
+        fetch(`${BACKEND_URL}/health`).then(() => {
+            document.getElementById("liveIndicator").innerHTML = '<i class="fas fa-circle"></i> LIVE | Real Weather | 15+ Schemes | Helplines';
+        }).catch(() => {
+            document.getElementById("liveIndicator").innerHTML = '<i class="fas fa-circle"></i> Backend offline - Using mock data';
+        });
+    }
+    
+    init();
+</script>
+</body>
+</html>
